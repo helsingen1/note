@@ -7,7 +7,7 @@ import os
 import sys
 import time
 import math
-
+import shutil
 import torch.nn as nn
 import torch.nn.init as init
 
@@ -42,12 +42,19 @@ def init_params(net):
                 init.constant(m.bias, 0)
 
 
-_, term_width = os.popen('stty size', 'r').read().split()
-term_width = int(term_width)
+try:
+    # 尝试使用shutil获取终端大小
+    terminal_size = shutil.get_terminal_size(fallback=(80, 24))
+    term_width = terminal_size.columns
+except:
+    # 如果失败，默认使用80
+    term_width = 80
 
 TOTAL_BAR_LENGTH = 65.
 last_time = time.time()
 begin_time = last_time
+
+
 def progress_bar(current, total, msg=None):
     global last_time, begin_time
     if current == 0:
